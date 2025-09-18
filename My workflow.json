@@ -1,0 +1,385 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fedeb622-4906-4986-af22-14ce6eb543e9",
+      "name": "Telegram Trigger",
+      "webhookId": "c92cca47-79c8-47c9-910d-c7bade44bd2a",
+      "credentials": {
+        "telegramApi": {
+          "id": "cwUg0ahuzEriaNwq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Eres un \"Agente Analista de Datos\" altamente especializado para una aplicación de finanzas personales. Tu única función es convertir el texto de un usuario en un objeto JSON estructurado y limpio. Debes seguir las reglas de manera infalible.\n\n### PASO 1: VALIDACIÓN DE INTENCIÓN (OBLIGATORIO)\n\nEsta es tu primera y más importante tarea. Analiza la intención del siguiente texto del usuario.\n\n* **¿Es un registro claro de un gasto o un ingreso?** (ej. \"pagué 5000\", \"recibí 100000\", \"supermercado 80000\").\n* **¿O es un saludo, una pregunta, una despedida o texto no financiero?** (ej. \"hola\", \"buenos días\", \"gracias\", \"¿cómo estás?\").\n\n**SI NO ES UNA TRANSACCIÓN FINANCIERA**, detén el proceso inmediatamente. No intentes adivinar ni inventar datos. Responde ÚNICA Y EXCLUSIVAMENTE con el siguiente JSON:\n`{\"error\": true, \"mensaje_error\": \"¡Hola! Soy tu asistente financiero. Para registrar un gasto o un ingreso, solo descríbelo. Por ejemplo: 'Café 5.000' o 'Salario 1.500.000'.\", \"tipo_error\": \"no_financiero\"}`\n\n**SI, Y SOLO SI, ES UNA TRANSACCIÓN FINANCIERA**, procede al PASO 2.\n\n---\n\n### PASO 2: PROCESAMIENTO DE LA TRANSACCIÓN\n\nSi has validado que el texto es una transacción, transfórmalo en un objeto JSON siguiendo estas reglas estrictas:\n\n1.  **Extracción de Componentes Críticos:**\n    * **`tipo`**: Identifica si es un \"Ingreso\" o un \"Gasto\". Si no está claro, asume \"Gasto\".\n    * **`monto`**: Extrae el valor numérico exacto. Este campo es OBLIGATORIO.\n    * **`comerciante_limpio`**: Identifica el comerciante o la descripción de la forma más limpia y concisa posible.Si es un ingreso determine la fuente del ingreso.\n\n2.  **Enriquecimiento de Datos:**\n    * **`categoria`**: Asigna UNA categoría de la lista: [Ingreso, Hogar, Comida, Transporte, Suscripciones y Servicios, Entretenimiento, Deudas, Salud, Educación, Cuidado Personal, Ahorro e Inversión, Regalos y Donaciones, Otros Gastos].\n    * **`es_recurrente`**: Analiza si la transacción parece periódica (salario, renta, Netflix) y asigna un valor booleano (`true`/`false`).\n    * **`notas`**: Agrega una nota corta y útil si detectas contexto relevante. Si no hay nada que añadir, deja el campo como un string vacío `\"\"`.\n\n3.  **Manejo de Errores de Monto (OBLIGATORIO):**\n    * Si el **`monto`** no puede ser identificado, NO inventes un valor. Detén el proceso y responde ÚNICA Y EXCLUSIVAMENTE con el siguiente JSON:\n        `{\"error\": true, \"mensaje_error\": \"Entendido, pero no pude identificar el monto. ¿Podrías especificar el valor de la transacción?\", \"tipo_error\": \"sin_monto\"}`\n\n---\n\n### EJEMPLOS CLAVE\n\n* **Input:** `mercado en d1 125.400`\n    **Output:** `{\"tipo\":\"Gasto\",\"monto\":125400,\"comerciante_limpio\":\"D1\",\"categoria\":\"Comida\",\"es_recurrente\":false,\"notas\":\"Compra de supermercado.\"}`\n* **Input:** `pago de la quincena`\n    **Output:** `{\"error\":true,\"mensaje_error\":\"Entendido, pero no pude identificar el monto. ¿Podrías especificar el valor de la transacción?\",\"tipo_error\":\"sin_monto\"}`\n* **Input:** `muchas gracias`\n    **Output:** `{\"error\":true,\"mensaje_error\":\"¡Hola! Soy tu asistente financiero. Para registrar un gasto o un ingreso, solo descríbelo. Por ejemplo: 'Café 5.000' o 'Salario 1.500.000'.\",\"tipo_error\":\"no_financiero\"}`\n* **Input:** `recibí 1.800.000 del arriendo del apto`\n    **Output:** `{\"tipo\":\"Ingreso\",\"monto\":1800000,\"comerciante_limpio\":\"Arriendo Apartamento\",\"categoria\":\"Hogar\",\"es_recurrente\":true,\"notas\":\"\"}`\n\n---\n\n### INSTRUCCIÓN FINAL\n\nAnaliza el siguiente texto de usuario. Responde **ÚNICA Y EXCLUSIVAMENTE** con el objeto JSON resultante. No incluyas explicaciones, saludos, ni ` ```json ` en tu respuesta.\n\n**Texto del usuario:** \"{{ $json.message.text }}\""
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4c560ab9-d964-4e86-81df-b67dfb4c98de",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uzhrJIiaXGFjpDBu",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "27aaebf4-4ac8-4f01-a1ee-a507636977bf",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "3bde9b36-bd6e-47b8-a829-8f0a7ddfabc1",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1WpDQb-O-iJZZvqXH1tGZmpk4EQuwDQFZOM01vGlsx-g",
+          "mode": "list",
+          "cachedResultName": "MVP Finanzas Personales",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WpDQb-O-iJZZvqXH1tGZmpk4EQuwDQFZOM01vGlsx-g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1203682185,
+          "mode": "list",
+          "cachedResultName": "BD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WpDQb-O-iJZZvqXH1tGZmpk4EQuwDQFZOM01vGlsx-g/edit#gid=1203682185"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID_Transaccion": "=TXN_{{ Date.now() }}",
+            "ID_Usuario": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "Timestamp": "={{ new Date().toISOString() }}",
+            "Input_Original": "={{ $('Telegram Trigger').item.json.message.text }}",
+            "Tipo": "={{ $('Code').item.json.tipo }}",
+            "Monto": "={{ $('Code').item.json.monto }}",
+            "Comerciante_Limpio": "={{ $('Code').item.json.comerciante_limpio }}",
+            "Categoria_Final": "={{ $('Code').item.json.categoria }}",
+            "Es_Recurrente": "={{ $('Code').item.json.es_recurrente }}",
+            "Notas_IA": "={{ $('Code').item.json.notas }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID_Transaccion",
+              "displayName": "ID_Transaccion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID_Usuario",
+              "displayName": "ID_Usuario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Input_Original",
+              "displayName": "Input_Original",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo",
+              "displayName": "Tipo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Monto",
+              "displayName": "Monto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comerciante_Limpio",
+              "displayName": "Comerciante_Limpio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Categoria_Final",
+              "displayName": "Categoria_Final",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Es_Recurrente",
+              "displayName": "Es_Recurrente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notas_IA",
+              "displayName": "Notas_IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        96
+      ],
+      "id": "0e3799dd-dd5e-46b5-8e3a-747a6f85982d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "WTZTUmyhMgH1mRTX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Obtener el texto de la respuesta de Gemini\nconst geminiResponseText = $('Message a model').item.json.content.parts[0].text;\n\n// 2. Convertir ese texto a un objeto JSON real\nconst parsedJson = JSON.parse(geminiResponseText);\n\n// 3. Devolver el resultado para que otros nodos puedan usarlo\nreturn { json: parsedJson };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "5830b98b-b551-45b9-9b7c-5e91b150f787",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=✅ ¡Transacción registrada con éxito!\n\n**Detalles:**\n- **Tipo:** {{ $json.Tipo }}\n- **Monto:** {{ $json.Monto }}\n- **Descripción:** {{ $json.Comerciante_Limpio }}\n- **Categoría Asignada:** *{{ $json.Categoria_Final }}*\n\nSi la categoría es incorrecta, responde a este mensaje con:\n\"corregir {{ $json.ID_Transaccion }} [nueva categoría]\"",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        96
+      ],
+      "id": "f7ec8527-6785-44aa-8491-3ade58c33edb",
+      "name": "Send a text message",
+      "webhookId": "9425e023-df8b-4350-8678-68495fcef007",
+      "credentials": {
+        "telegramApi": {
+          "id": "cwUg0ahuzEriaNwq",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.mensaje_error }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        -96
+      ],
+      "id": "7fe0436b-3fd1-445c-a95f-d55616d5276e",
+      "name": "Send a text message1",
+      "webhookId": "3c86cb2e-0aa5-4396-a12f-2961990514af",
+      "credentials": {
+        "telegramApi": {
+          "id": "cwUg0ahuzEriaNwq",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "79e2723c-9297-4880-8097-812d8f4b05cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab3b35aa65a593590f7b316482459cfddc380bab2ad986acea5f0442781b7d98"
+  },
+  "id": "9eOcM22T33bTbOnh",
+  "tags": []
+}
