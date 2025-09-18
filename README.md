@@ -1,7 +1,5 @@
 # MVP de Agente Analista de Datos para Finanzas Personales
 
-Este repositorio contiene los entregables del proyecto final para el curso de la Maestría en .
-
 El proyecto consiste en un MVP (Producto Mínimo Viable) de un agente de IA conversacional que ayuda a los usuarios a registrar y categorizar sus transacciones financieras a través de una interfaz de mensajería (Telegram), utilizando N8N como orquestador de flujos y Gemini como el cerebro de procesamiento de lenguaje natural.
 
 ---
